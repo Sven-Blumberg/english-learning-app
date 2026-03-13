@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>English Fun - Englisch lernen für die 5. Klasse</title>
+  <style>
+    :root {
+      --primary: #6C63FF;
+      --primary-light: #8B85FF;
+      --secondary: #FF6584;
+      --accent: #43E97B;
+      --accent2: #FFD93D;
+      --bg: #F0F4FF;
+      --card: #FFFFFF;
+      --text: #2D3436;
+      --text-light: #636E72;
+      --correct: #00B894;
+      --wrong: #E17055;
+      --shadow: 0 8px 32px rgba(108,99,255,0.12);
+      --radius: 16px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: white;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 20px rgba(108,99,255,0.3);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header h1 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .header h1 span { color: var(--accent2); }
+
+    .score-display {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.2);
+      padding: 8px 16px;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    .score-display .star { font-size: 1.3rem; }
+
+    .nav {
+      display: flex;
+      gap: 8px;
+      padding: 16px 24px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .nav::-webkit-scrollbar { display: none; }
+
+    .nav-btn {
+      flex-shrink: 0;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 50px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      background: var(--card);
+      color: var(--text-light);
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+
+    .nav-btn.active {
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 4px 16px rgba(108,99,255,0.4);
+      transform: translateY(-2px);
+    }
+
+    .nav-btn:hover:not(.active) {
+      background: #E8E5FF;
+      color: var(--primary);
+    }
+
+    .nav-btn .icon { margin-right: 6px; }
+
+    .main { padding: 0 24px 100px; max-width: 900px; margin: 0 auto; }
+
+    .section { display: none; animation: fadeIn 0.4s ease; }
+    .section.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes bounceIn {
+      0% { transform: scale(0.3); opacity: 0; }
+      50% { transform: scale(1.08); }
+      70% { transform: scale(0.95); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    @keyframes confetti {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(-200px) rotate(720deg); opacity: 0; }
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin: 20px 0 16px;
+      color: var(--primary);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    /* ===== VOCABULARY SECTION ===== */
+    .topic-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .topic-btn {
+      padding: 16px 12px;
+      border: 3px solid transparent;
+      border-radius: var(--radius);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-align: center;
+      background: var(--card);
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+
+    .topic-btn .topic-icon { font-size: 2rem; display: block; margin-bottom: 6px; }
+
+    .topic-btn.active {
+      border-color: var(--primary);
+      background: #EDE9FF;
+      transform: scale(1.05);
+    }
+
+    .topic-btn:hover:not(.active) { transform: scale(1.03); box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+
+    .flashcard-container {
+      perspective: 1000px;
+      height: 260px;
+      cursor: pointer;
+      margin-bottom: 16px;
+    }
+
+    .flashcard {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .flashcard.flipped { transform: rotateY(180deg); }
+
+    .flashcard-front, .flashcard-back {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      backface-visibility: hidden;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .flashcard-front {
+      background: linear-gradient(135deg, var(--primary), #8B5CF6);
+      color: white;
+    }
+
+    .flashcard-back {
+      background: linear-gradient(135deg, var(--accent), #38D9A9);
+      color: white;
+      transform: rotateY(180deg);
+    }
+
+    .flashcard-word {
+      font-size: 2.4rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .flashcard-hint {
+      font-size: 1rem;
+      opacity: 0.85;
+    }
+
+    .flashcard-nav {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .btn {
+      padding: 12px 28px;
+      border: none;
+      border-radius: 50px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+
+    .btn:active { transform: scale(0.95); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 4px 16px rgba(108,99,255,0.3);
+    }
+    .btn-primary:hover { background: var(--primary-light); transform: translateY(-2px); }
+
+    .btn-secondary {
+      background: #E8E5FF;
+      color: var(--primary);
+    }
+
+    .btn-correct {
+      background: var(--correct);
+      color: white;
+    }
+
+    .btn-wrong {
+      background: var(--wrong);
+      color: white;
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: #E0E0E0;
+      border-radius: 50px;
+      overflow: hidden;
+      margin: 12px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      border-radius: 50px;
+      transition: width 0.5s ease;
+    }
+
+    .card-counter {
+      text-align: center;
+      color: var(--text-light);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    /* ===== GRAMMAR SECTION ===== */
+    .exercise-box {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .exercise-box h3 {
+      color: var(--primary);
+      margin-bottom: 12px;
+      font-size: 1.15rem;
+    }
+
+    .exercise-sentence {
+      font-size: 1.2rem;
+      line-height: 1.8;
+      margin-bottom: 16px;
+    }
+
+    .exercise-sentence .blank {
+      display: inline-block;
+      min-width: 120px;
+      border-bottom: 3px dashed var(--primary);
+      text-align: center;
+      font-weight: 700;
+      color: var(--primary);
+      padding: 2px 8px;
+      margin: 0 4px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .option-btn {
+      padding: 14px 16px;
+      border: 3px solid #E0E0E0;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: white;
+      transition: all 0.25s;
+      text-align: center;
+    }
+
+    .option-btn:hover { border-color: var(--primary); background: #F5F3FF; }
+
+    .option-btn.selected { border-color: var(--primary); background: #EDE9FF; }
+
+    .option-btn.correct {
+      border-color: var(--correct);
+      background: #D5F5E3;
+      color: var(--correct);
+      animation: bounceIn 0.4s;
+    }
+
+    .option-btn.wrong {
+      border-color: var(--wrong);
+      background: #FDECEA;
+      color: var(--wrong);
+      animation: shake 0.4s;
+    }
+
+    .option-btn:disabled { cursor: default; opacity: 0.85; }
+
+    .feedback {
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-top: 12px;
+      font-weight: 600;
+      display: none;
+      animation: bounceIn 0.3s;
+    }
+
+    .feedback.show { display: flex; align-items: center; gap: 8px; }
+    .feedback.correct { background: #D5F5E3; color: #00B894; }
+    .feedback.wrong { background: #FDECEA; color: #E17055; }
+
+    /* ===== MATCHING GAME ===== */
+    .match-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .match-column h3 {
+      text-align: center;
+      color: var(--primary);
+      margin-bottom: 12px;
+      font-size: 1.1rem;
+    }
+
+    .match-item {
+      padding: 14px 16px;
+      border: 3px solid #E0E0E0;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: white;
+      transition: all 0.25s;
+      margin-bottom: 8px;
+      text-align: center;
+      user-select: none;
+    }
+
+    .match-item:hover { border-color: var(--primary-light); }
+    .match-item.selected { border-color: var(--primary); background: #EDE9FF; transform: scale(1.04); }
+    .match-item.matched {
+      border-color: var(--correct);
+      background: #D5F5E3;
+      color: var(--correct);
+      cursor: default;
+      animation: bounceIn 0.4s;
+    }
+    .match-item.wrong-match {
+      animation: shake 0.4s;
+      border-color: var(--wrong);
+      background: #FDECEA;
+    }
+
+    .match-score {
+      text-align: center;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 16px;
+    }
+
+    .match-timer {
+      text-align: center;
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--secondary);
+      margin-bottom: 8px;
+    }
+
+    /* ===== QUIZ SECTION ===== */
+    .quiz-question-number {
+      display: inline-block;
+      background: var(--primary);
+      color: white;
+      width: 36px;
+      height: 36px;
+      line-height: 36px;
+      text-align: center;
+      border-radius: 50%;
+      font-weight: 800;
+      margin-right: 10px;
+    }
+
+    .quiz-question-text {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+    }
+
+    .quiz-result {
+      text-align: center;
+      padding: 40px 24px;
+    }
+
+    .quiz-result .big-emoji {
+      font-size: 4rem;
+      display: block;
+      margin-bottom: 16px;
+      animation: bounceIn 0.6s;
+    }
+
+    .quiz-result h2 {
+      font-size: 1.8rem;
+      margin-bottom: 8px;
+    }
+
+    .quiz-result p {
+      color: var(--text-light);
+      font-size: 1.1rem;
+      margin-bottom: 20px;
+    }
+
+    /* ===== PROGRESS SECTION ===== */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-card .stat-icon { font-size: 2.2rem; margin-bottom: 8px; }
+    .stat-card .stat-value { font-size: 2rem; font-weight: 800; color: var(--primary); }
+    .stat-card .stat-label { font-size: 0.85rem; color: var(--text-light); font-weight: 600; margin-top: 4px; }
+
+    .badge-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 12px;
+    }
+
+    .badge {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      opacity: 0.35;
+      transition: all 0.3s;
+    }
+
+    .badge.earned {
+      opacity: 1;
+      border: 3px solid var(--accent2);
+    }
+
+    .badge .badge-icon { font-size: 2.5rem; display: block; margin-bottom: 6px; }
+    .badge .badge-name { font-size: 0.8rem; font-weight: 700; color: var(--text); }
+
+    .confetti-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1000;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      animation: confettiFall 1.5s ease-out forwards;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg) scale(0); opacity: 0; }
+    }
+
+    .streak-banner {
+      background: linear-gradient(135deg, var(--accent2), #FF9F43);
+      color: var(--text);
+      padding: 10px 20px;
+      border-radius: 12px;
+      text-align: center;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: none;
+      animation: bounceIn 0.4s;
+    }
+
+    .streak-banner.show { display: block; }
+
+    @media (max-width: 600px) {
+      .header h1 { font-size: 1.2rem; }
+      .flashcard-word { font-size: 1.8rem; }
+      .options-grid { grid-template-columns: 1fr; }
+      .match-grid { grid-template-columns: 1fr; }
+      .main { padding: 0 12px 80px; }
+      .nav { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>English <span>Fun</span> </h1>
+  <div class="score-display">
+    <span class="star">&#11088;</span>
+    <span id="totalScore">0</span> Punkte
+  </div>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="showSection('vocab')"><span class="icon">&#128218;</span> Vokabeln</button>
+  <button class="nav-btn" onclick="showSection('grammar')"><span class="icon">&#9997;&#65039;</span> Grammatik</button>
+  <button class="nav-btn" onclick="showSection('matching')"><span class="icon">&#129513;</span> Zuordnen</button>
+  <button class="nav-btn" onclick="showSection('quiz')"><span class="icon">&#127942;</span> Quiz</button>
+  <button class="nav-btn" onclick="showSection('progress')"><span class="icon">&#128200;</span> Fortschritt</button>
+</nav>
+
+<div class="main">
+
+  <!-- ===== VOCABULARY ===== -->
+  <div id="section-vocab" class="section active">
+    <h2 class="section-title">&#128218; Vokabeltrainer</h2>
+    <div class="topic-grid" id="topicGrid"></div>
+    <div class="card-counter" id="cardCounter">Karte 1 von 10</div>
+    <div class="progress-bar"><div class="progress-fill" id="vocabProgress" style="width:10%"></div></div>
+    <div class="flashcard-container" id="flashcardContainer" onclick="flipCard()">
+      <div class="flashcard" id="flashcard">
+        <div class="flashcard-front">
+          <div class="flashcard-hint">Englisch</div>
+          <div class="flashcard-word" id="cardFront">dog</div>
+          <div class="flashcard-hint" style="margin-top:12px">&#128073; Klick zum Umdrehen</div>
+        </div>
+        <div class="flashcard-back">
+          <div class="flashcard-hint">Deutsch</div>
+          <div class="flashcard-word" id="cardBack">der Hund</div>
+          <div class="flashcard-hint" style="margin-top:12px">&#128073; Klick zum Umdrehen</div>
+        </div>
+      </div>
+    </div>
+    <div class="flashcard-nav">
+      <button class="btn btn-wrong" onclick="rateCard(false)">&#10060; Nochmal</button>
+      <button class="btn btn-correct" onclick="rateCard(true)">&#9989; Gewusst!</button>
+    </div>
+  </div>
+
+  <!-- ===== GRAMMAR ===== -->
+  <div id="section-grammar" class="section">
+    <h2 class="section-title">&#9997;&#65039; Grammatik&uuml;bungen</h2>
+    <div id="streakBanner" class="streak-banner">&#128293; Serie: <span id="streakCount">0</span> richtige Antworten!</div>
+    <div id="grammarExercises"></div>
+    <div style="text-align:center; margin-top:16px;">
+      <button class="btn btn-primary" onclick="loadGrammarExercises()">&#128260; Neue &Uuml;bungen</button>
+    </div>
+  </div>
+
+  <!-- ===== MATCHING ===== -->
+  <div id="section-matching" class="section">
+    <h2 class="section-title">&#129513; Zuordnungsspiel</h2>
+    <div class="match-timer" id="matchTimer">&#9201; 0:00</div>
+    <div class="match-score" id="matchScore">0 / 6 Paare gefunden</div>
+    <div class="match-grid">
+      <div class="match-column">
+        <h3>&#127468;&#127463; English</h3>
+        <div id="matchLeft"></div>
+      </div>
+      <div class="match-column">
+        <h3>&#127465;&#127466; Deutsch</h3>
+        <div id="matchRight"></div>
+      </div>
+    </div>
+    <div style="text-align:center; margin-top:16px;">
+      <button class="btn btn-primary" onclick="startMatchingGame()">&#128260; Neues Spiel</button>
+    </div>
+  </div>
+
+  <!-- ===== QUIZ ===== -->
+  <div id="section-quiz" class="section">
+    <h2 class="section-title">&#127942; Quiz Challenge</h2>
+    <div id="quizContent"></div>
+  </div>
+
+  <!-- ===== PROGRESS ===== -->
+  <div id="section-progress" class="section">
+    <h2 class="section-title">&#128200; Dein Fortschritt</h2>
+    <div class="stats-grid" id="statsGrid"></div>
+    <h3 style="margin: 20px 0 12px; color: var(--primary);">&#127941; Abzeichen</h3>
+    <div class="badge-grid" id="badgeGrid"></div>
+  </div>
+
+</div>
+
+<div class="confetti-container" id="confettiContainer"></div>
+
+<script>
+// ===================== DATA =====================
+
+const vocabData = {
+  animals: {
+    name: "Tiere", icon: "\u{1F43E}",
+    words: [
+      { en: "dog", de: "der Hund" }, { en: "cat", de: "die Katze" },
+      { en: "bird", de: "der Vogel" }, { en: "fish", de: "der Fisch" },
+      { en: "horse", de: "das Pferd" }, { en: "rabbit", de: "das Kaninchen" },
+      { en: "mouse", de: "die Maus" }, { en: "elephant", de: "der Elefant" },
+      { en: "lion", de: "der L\u00f6we" }, { en: "monkey", de: "der Affe" },
+      { en: "snake", de: "die Schlange" }, { en: "bear", de: "der B\u00e4r" },
+      { en: "cow", de: "die Kuh" }, { en: "pig", de: "das Schwein" },
+      { en: "sheep", de: "das Schaf" }
+    ]
+  },
+  school: {
+    name: "Schule", icon: "\u{1F3EB}",
+    words: [
+      { en: "teacher", de: "der Lehrer" }, { en: "pupil", de: "der Sch\u00fcler" },
+      { en: "classroom", de: "das Klassenzimmer" }, { en: "book", de: "das Buch" },
+      { en: "pen", de: "der Kugelschreiber" }, { en: "pencil", de: "der Bleistift" },
+      { en: "rubber", de: "der Radiergummi" }, { en: "ruler", de: "das Lineal" },
+      { en: "desk", de: "der Schreibtisch" }, { en: "chair", de: "der Stuhl" },
+      { en: "homework", de: "die Hausaufgabe" }, { en: "blackboard", de: "die Tafel" },
+      { en: "school bag", de: "die Schultasche" }, { en: "lesson", de: "die Stunde" },
+      { en: "break", de: "die Pause" }
+    ]
+  },
+  family: {
+    name: "Familie", icon: "\u{1F46A}",
+    words: [
+      { en: "mother", de: "die Mutter" }, { en: "father", de: "der Vater" },
+      { en: "sister", de: "die Schwester" }, { en: "brother", de: "der Bruder" },
+      { en: "grandmother", de: "die Gro\u00dfmutter" }, { en: "grandfather", de: "der Gro\u00dfvater" },
+      { en: "aunt", de: "die Tante" }, { en: "uncle", de: "der Onkel" },
+      { en: "cousin", de: "der Cousin / die Cousine" }, { en: "parents", de: "die Eltern" },
+      { en: "daughter", de: "die Tochter" }, { en: "son", de: "der Sohn" },
+      { en: "baby", de: "das Baby" }, { en: "family", de: "die Familie" },
+      { en: "children", de: "die Kinder" }
+    ]
+  },
+  food: {
+    name: "Essen", icon: "\u{1F354}",
+    words: [
+      { en: "bread", de: "das Brot" }, { en: "butter", de: "die Butter" },
+      { en: "cheese", de: "der K\u00e4se" }, { en: "milk", de: "die Milch" },
+      { en: "water", de: "das Wasser" }, { en: "juice", de: "der Saft" },
+      { en: "apple", de: "der Apfel" }, { en: "banana", de: "die Banane" },
+      { en: "rice", de: "der Reis" }, { en: "chicken", de: "das H\u00e4hnchen" },
+      { en: "egg", de: "das Ei" }, { en: "cake", de: "der Kuchen" },
+      { en: "ice cream", de: "das Eis" }, { en: "pizza", de: "die Pizza" },
+      { en: "soup", de: "die Suppe" }
+    ]
+  },
+  colours: {
+    name: "Farben", icon: "\u{1F308}",
+    words: [
+      { en: "red", de: "rot" }, { en: "blue", de: "blau" },
+      { en: "green", de: "gr\u00fcn" }, { en: "yellow", de: "gelb" },
+      { en: "orange", de: "orange" }, { en: "purple", de: "lila" },
+      { en: "pink", de: "rosa" }, { en: "black", de: "schwarz" },
+      { en: "white", de: "wei\u00df" }, { en: "brown", de: "braun" },
+      { en: "grey", de: "grau" }, { en: "dark", de: "dunkel" },
+      { en: "light", de: "hell" }, { en: "bright", de: "leuchtend" },
+      { en: "colourful", de: "bunt" }
+    ]
+  },
+  body: {
+    name: "K\u00f6rper", icon: "\u{1F9CD}",
+    words: [
+      { en: "head", de: "der Kopf" }, { en: "hand", de: "die Hand" },
+      { en: "arm", de: "der Arm" }, { en: "leg", de: "das Bein" },
+      { en: "foot", de: "der Fu\u00df" }, { en: "eye", de: "das Auge" },
+      { en: "ear", de: "das Ohr" }, { en: "nose", de: "die Nase" },
+      { en: "mouth", de: "der Mund" }, { en: "hair", de: "die Haare" },
+      { en: "finger", de: "der Finger" }, { en: "knee", de: "das Knie" },
+      { en: "shoulder", de: "die Schulter" }, { en: "neck", de: "der Hals" },
+      { en: "face", de: "das Gesicht" }
+    ]
+  },
+  hobbies: {
+    name: "Hobbys", icon: "\u{26BD}",
+    words: [
+      { en: "to read", de: "lesen" }, { en: "to swim", de: "schwimmen" },
+      { en: "to play", de: "spielen" }, { en: "to sing", de: "singen" },
+      { en: "to dance", de: "tanzen" }, { en: "to draw", de: "zeichnen" },
+      { en: "to run", de: "rennen" }, { en: "to cook", de: "kochen" },
+      { en: "football", de: "Fu\u00dfball" }, { en: "music", de: "Musik" },
+      { en: "computer game", de: "Computerspiel" }, { en: "to ride a bike", de: "Rad fahren" },
+      { en: "to watch TV", de: "fernsehen" }, { en: "to listen to music", de: "Musik h\u00f6ren" },
+      { en: "to take photos", de: "fotografieren" }
+    ]
+  },
+  home: {
+    name: "Zuhause", icon: "\u{1F3E0}",
+    words: [
+      { en: "house", de: "das Haus" }, { en: "room", de: "das Zimmer" },
+      { en: "kitchen", de: "die K\u00fcche" }, { en: "bathroom", de: "das Badezimmer" },
+      { en: "bedroom", de: "das Schlafzimmer" }, { en: "living room", de: "das Wohnzimmer" },
+      { en: "garden", de: "der Garten" }, { en: "door", de: "die T\u00fcr" },
+      { en: "window", de: "das Fenster" }, { en: "table", de: "der Tisch" },
+      { en: "bed", de: "das Bett" }, { en: "lamp", de: "die Lampe" },
+      { en: "floor", de: "der Boden" }, { en: "wall", de: "die Wand" },
+      { en: "roof", de: "das Dach" }
+    ]
+  }
+};
+
+const grammarExercises = [
+  // Simple Present - to be
+  { type: "fill", topic: "Simple Present: to be",
+    sentence: "I ___ a pupil.", options: ["am", "is", "are", "be"], correct: 0 },
+  { type: "fill", topic: "Simple Present: to be",
+    sentence: "She ___ my sister.", options: ["am", "is", "are", "be"], correct: 1 },
+  { type: "fill", topic: "Simple Present: to be",
+    sentence: "They ___ in the garden.", options: ["am", "is", "are", "be"], correct: 2 },
+  { type: "fill", topic: "Simple Present: to be",
+    sentence: "We ___ from Germany.", options: ["am", "is", "are", "be"], correct: 2 },
+  { type: "fill", topic: "Simple Present: to be",
+    sentence: "He ___ eleven years old.", options: ["am", "is", "are", "be"], correct: 1 },
+
+  // Simple Present - 3rd person -s
+  { type: "fill", topic: "Simple Present: 3. Person",
+    sentence: "She ___ to school every day.", options: ["go", "goes", "going", "gos"], correct: 1 },
+  { type: "fill", topic: "Simple Present: 3. Person",
+    sentence: "My father ___ in an office.", options: ["work", "works", "working", "workes"], correct: 1 },
+  { type: "fill", topic: "Simple Present: 3. Person",
+    sentence: "Tom ___ football on Mondays.", options: ["play", "plays", "playing", "playes"], correct: 1 },
+  { type: "fill", topic: "Simple Present: 3. Person",
+    sentence: "The cat ___ milk.", options: ["like", "likes", "liking", "likees"], correct: 1 },
+  { type: "fill", topic: "Simple Present: 3. Person",
+    sentence: "My mum ___ dinner at 6 o'clock.", options: ["cook", "cooks", "cooking", "cookes"], correct: 1 },
+
+  // have got / has got
+  { type: "fill", topic: "have got / has got",
+    sentence: "I ___ a new bike.", options: ["have got", "has got", "am got", "having"], correct: 0 },
+  { type: "fill", topic: "have got / has got",
+    sentence: "She ___ blue eyes.", options: ["have got", "has got", "is got", "having"], correct: 1 },
+  { type: "fill", topic: "have got / has got",
+    sentence: "We ___ two dogs.", options: ["have got", "has got", "are got", "having"], correct: 0 },
+  { type: "fill", topic: "have got / has got",
+    sentence: "He ___ a brother and a sister.", options: ["have got", "has got", "is got", "having"], correct: 1 },
+
+  // Articles a / an
+  { type: "fill", topic: "Artikel: a / an",
+    sentence: "This is ___ apple.", options: ["a", "an", "the", "--"], correct: 1 },
+  { type: "fill", topic: "Artikel: a / an",
+    sentence: "I have got ___ dog.", options: ["a", "an", "the", "--"], correct: 0 },
+  { type: "fill", topic: "Artikel: a / an",
+    sentence: "She is ___ English teacher.", options: ["a", "an", "the", "--"], correct: 1 },
+  { type: "fill", topic: "Artikel: a / an",
+    sentence: "He eats ___ banana for lunch.", options: ["a", "an", "the", "--"], correct: 0 },
+  { type: "fill", topic: "Artikel: a / an",
+    sentence: "There is ___ umbrella on the table.", options: ["a", "an", "the", "--"], correct: 1 },
+
+  // Pronouns
+  { type: "fill", topic: "Pronomen",
+    sentence: "Tom is my friend. ___ is very funny.", options: ["He", "She", "It", "They"], correct: 0 },
+  { type: "fill", topic: "Pronomen",
+    sentence: "Look at the cat. ___ is sleeping.", options: ["He", "She", "It", "They"], correct: 2 },
+  { type: "fill", topic: "Pronomen",
+    sentence: "Lisa and I are friends. ___ like music.", options: ["I", "She", "We", "They"], correct: 2 },
+  { type: "fill", topic: "Pronomen",
+    sentence: "Where are the children? ___ are in the park.", options: ["He", "She", "We", "They"], correct: 3 },
+
+  // Prepositions
+  { type: "fill", topic: "Pr\u00e4positionen",
+    sentence: "The book is ___ the table.", options: ["on", "in", "under", "at"], correct: 0 },
+  { type: "fill", topic: "Pr\u00e4positionen",
+    sentence: "The cat is ___ the box.", options: ["on", "in", "at", "between"], correct: 1 },
+  { type: "fill", topic: "Pr\u00e4positionen",
+    sentence: "I go to school ___ Monday.", options: ["in", "at", "on", "to"], correct: 2 },
+  { type: "fill", topic: "Pr\u00e4positionen",
+    sentence: "We have lunch ___ 12 o'clock.", options: ["in", "at", "on", "to"], correct: 1 },
+
+  // Present Progressive
+  { type: "fill", topic: "Present Progressive",
+    sentence: "Look! She ___ a picture.", options: ["draw", "draws", "is drawing", "drawing"], correct: 2 },
+  { type: "fill", topic: "Present Progressive",
+    sentence: "They ___ football right now.", options: ["play", "plays", "are playing", "playing"], correct: 2 },
+  { type: "fill", topic: "Present Progressive",
+    sentence: "I ___ my homework at the moment.", options: ["do", "does", "am doing", "doing"], correct: 2 },
+  { type: "fill", topic: "Present Progressive",
+    sentence: "He ___ a book now.", options: ["read", "reads", "is reading", "reading"], correct: 2 },
+
+  // can / can't
+  { type: "fill", topic: "can / can't",
+    sentence: "Birds ___ fly.", options: ["can", "can't", "cans", "canning"], correct: 0 },
+  { type: "fill", topic: "can / can't",
+    sentence: "Fish ___ walk.", options: ["can", "can't", "cans", "canning"], correct: 1 },
+  { type: "fill", topic: "can / can't",
+    sentence: "I ___ swim very well.", options: ["can", "can't", "cans", "am can"], correct: 0 },
+  { type: "fill", topic: "can / can't",
+    sentence: "___ you help me, please?", options: ["Can", "Can't", "Are", "Do"], correct: 0 },
+
+  // Negation
+  { type: "fill", topic: "Verneinung",
+    sentence: "I ___ like spiders.", options: ["don't", "doesn't", "isn't", "not"], correct: 0 },
+  { type: "fill", topic: "Verneinung",
+    sentence: "She ___ eat meat.", options: ["don't", "doesn't", "isn't", "not"], correct: 1 },
+  { type: "fill", topic: "Verneinung",
+    sentence: "We ___ have any homework today.", options: ["don't", "doesn't", "aren't", "not"], correct: 0 },
+
+  // Questions
+  { type: "fill", topic: "Fragen",
+    sentence: "___ you like chocolate?", options: ["Do", "Does", "Are", "Is"], correct: 0 },
+  { type: "fill", topic: "Fragen",
+    sentence: "___ she play tennis?", options: ["Do", "Does", "Are", "Is"], correct: 1 },
+  { type: "fill", topic: "Fragen",
+    sentence: "Where ___ you live?", options: ["do", "does", "are", "is"], correct: 0 },
+  { type: "fill", topic: "Fragen",
+    sentence: "What ___ your name?", options: ["do", "does", "are", "is"], correct: 3 },
+];
+
+const quizQuestions = [
+  { q: "Was bedeutet 'to read' auf Deutsch?", options: ["schreiben", "lesen", "rechnen", "malen"], correct: 1 },
+  { q: "Welcher Satz ist richtig?", options: ["She have a cat.", "She has a cat.", "She haves a cat.", "She having a cat."], correct: 1 },
+  { q: "Was ist der Plural von 'child'?", options: ["childs", "childrens", "children", "childes"], correct: 2 },
+  { q: "\"I ___ playing football.\" Was fehlt?", options: ["is", "am", "are", "be"], correct: 1 },
+  { q: "Was bedeutet 'kitchen'?", options: ["Schlafzimmer", "Badezimmer", "K\u00fcche", "Wohnzimmer"], correct: 2 },
+  { q: "Welches Wort passt? 'This is ___ orange.'", options: ["a", "an", "the", "---"], correct: 1 },
+  { q: "\"My brother ___ 10 years old.\" Was fehlt?", options: ["am", "are", "is", "be"], correct: 2 },
+  { q: "Was ist das Gegenteil von 'big'?", options: ["tall", "small", "long", "wide"], correct: 1 },
+  { q: "Wie sagt man 'Mittwoch' auf Englisch?", options: ["Monday", "Tuesday", "Wednesday", "Thursday"], correct: 2 },
+  { q: "\"They ___ got a new house.\" Was fehlt?", options: ["has", "have", "is", "are"], correct: 1 },
+  { q: "Was bedeutet 'beautiful'?", options: ["h\u00e4sslich", "sch\u00f6n", "lustig", "traurig"], correct: 1 },
+  { q: "\"___ she like pizza?\" Was fehlt?", options: ["Do", "Does", "Is", "Are"], correct: 1 },
+  { q: "Was ist die richtige Reihenfolge?", options: ["cat black a", "a black cat", "black a cat", "a cat black"], correct: 1 },
+  { q: "Wie sagt man 'Ich kann schwimmen'?", options: ["I can swim.", "I can swimming.", "I cans swim.", "I am can swim."], correct: 0 },
+  { q: "Was bedeutet 'homework'?", options: ["Schultasche", "Stundenplan", "Hausaufgabe", "Klassenarbeit"], correct: 2 },
+  { q: "\"Look! He ___ running!\" Was fehlt?", options: ["is", "am", "are", "---"], correct: 0 },
+  { q: "Was ist der Plural von 'mouse'?", options: ["mouses", "mousees", "mice", "mices"], correct: 2 },
+  { q: "Welcher Tag kommt nach 'Friday'?", options: ["Thursday", "Saturday", "Sunday", "Monday"], correct: 1 },
+  { q: "\"The book is ___ the table.\" (auf dem Tisch)", options: ["in", "at", "on", "under"], correct: 2 },
+  { q: "Was bedeutet 'breakfast'?", options: ["Mittagessen", "Fr\u00fchst\u00fcck", "Abendessen", "Snack"], correct: 1 },
+];
+
+const badges = [
+  { id: "first_vocab", icon: "\u{1F31F}", name: "Erste Vokabel", condition: s => s.vocabLearned >= 1 },
+  { id: "vocab_10", icon: "\u{1F4DA}", name: "Leseratte", condition: s => s.vocabLearned >= 10 },
+  { id: "vocab_50", icon: "\u{1F9E0}", name: "Wortgenie", condition: s => s.vocabLearned >= 50 },
+  { id: "grammar_5", icon: "\u{270F}\u{FE0F}", name: "Grammatik-Start", condition: s => s.grammarCorrect >= 5 },
+  { id: "grammar_20", icon: "\u{1F4DD}", name: "Grammatik-Profi", condition: s => s.grammarCorrect >= 20 },
+  { id: "match_1", icon: "\u{1F3AF}", name: "Erstes Match", condition: s => s.matchGames >= 1 },
+  { id: "match_5", icon: "\u{1F525}", name: "Match-Meister", condition: s => s.matchGames >= 5 },
+  { id: "quiz_1", icon: "\u{1F3C6}", name: "Quiz-Start", condition: s => s.quizzesCompleted >= 1 },
+  { id: "quiz_5", icon: "\u{1F451}", name: "Quiz-Champion", condition: s => s.quizzesCompleted >= 5 },
+  { id: "streak_5", icon: "\u{1F4A5}", name: "5er Serie", condition: s => s.bestStreak >= 5 },
+  { id: "streak_10", icon: "\u{26A1}", name: "10er Serie", condition: s => s.bestStreak >= 10 },
+  { id: "points_100", icon: "\u{1F48E}", name: "100 Punkte", condition: s => s.totalScore >= 100 },
+];
+
+// ===================== STATE =====================
+
+let state = loadState();
+let currentTopic = "animals";
+let currentCardIndex = 0;
+let currentTopicCards = [];
+let grammarStreak = 0;
+let matchSelected = { side: null, index: null };
+let matchPairs = [];
+let matchFound = 0;
+let matchTimerInterval = null;
+let matchStartTime = null;
+let quizCurrent = 0;
+let quizScore = 0;
+let quizQuestionSet = [];
+
+function defaultState() {
+  return {
+    totalScore: 0, vocabLearned: 0, grammarCorrect: 0, grammarAttempted: 0,
+    matchGames: 0, quizzesCompleted: 0, bestStreak: 0, earnedBadges: []
+  };
+}
+
+function loadState() {
+  try {
+    const s = JSON.parse(localStorage.getItem('englishFunState'));
+    return s || defaultState();
+  } catch { return defaultState(); }
+}
+
+function saveState() {
+  localStorage.setItem('englishFunState', JSON.stringify(state));
+  document.getElementById('totalScore').textContent = state.totalScore;
+}
+
+function addScore(pts) {
+  state.totalScore += pts;
+  saveState();
+  checkBadges();
+}
+
+// ===================== NAVIGATION =====================
+
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('section-' + id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach((b, i) => {
+    b.classList.toggle('active', b.getAttribute('onclick').includes(id));
+  });
+  if (id === 'grammar') loadGrammarExercises();
+  if (id === 'matching') startMatchingGame();
+  if (id === 'quiz') startQuiz();
+  if (id === 'progress') renderProgress();
+}
+
+// ===================== VOCABULARY =====================
+
+function initVocab() {
+  const grid = document.getElementById('topicGrid');
+  grid.innerHTML = '';
+  Object.entries(vocabData).forEach(([key, topic]) => {
+    const btn = document.createElement('button');
+    btn.className = 'topic-btn' + (key === currentTopic ? ' active' : '');
+    btn.innerHTML = `<span class="topic-icon">${topic.icon}</span>${topic.name}`;
+    btn.onclick = () => selectTopic(key);
+    grid.appendChild(btn);
+  });
+  loadTopicCards();
+}
+
+function selectTopic(key) {
+  currentTopic = key;
+  currentCardIndex = 0;
+  document.querySelectorAll('.topic-btn').forEach((b, i) => {
+    b.classList.toggle('active', Object.keys(vocabData)[i] === key);
+  });
+  loadTopicCards();
+}
+
+function loadTopicCards() {
+  const words = vocabData[currentTopic].words;
+  currentTopicCards = shuffle([...words]).slice(0, 10);
+  currentCardIndex = 0;
+  showCard();
+}
+
+function showCard() {
+  const card = currentTopicCards[currentCardIndex];
+  document.getElementById('cardFront').textContent = card.en;
+  document.getElementById('cardBack').textContent = card.de;
+  document.getElementById('flashcard').classList.remove('flipped');
+  const total = currentTopicCards.length;
+  document.getElementById('cardCounter').textContent = `Karte ${currentCardIndex + 1} von ${total}`;
+  document.getElementById('vocabProgress').style.width = ((currentCardIndex + 1) / total * 100) + '%';
+}
+
+function flipCard() {
+  document.getElementById('flashcard').classList.toggle('flipped');
+}
+
+function rateCard(known) {
+  if (known) {
+    addScore(2);
+    state.vocabLearned++;
+    saveState();
+  }
+  currentCardIndex++;
+  if (currentCardIndex >= currentTopicCards.length) {
+    currentCardIndex = 0;
+    loadTopicCards();
+    showConfetti();
+  }
+  showCard();
+}
+
+// ===================== GRAMMAR =====================
+
+function loadGrammarExercises() {
+  grammarStreak = 0;
+  updateStreak();
+  const container = document.getElementById('grammarExercises');
+  const exercises = shuffle([...grammarExercises]).slice(0, 6);
+  container.innerHTML = '';
+  exercises.forEach((ex, idx) => {
+    const sentenceHTML = ex.sentence.replace('___', `<span class="blank" id="blank-${idx}">???</span>`);
+    const optionsHTML = ex.options.map((opt, oi) =>
+      `<button class="option-btn" id="opt-${idx}-${oi}" onclick="checkGrammar(${idx},${oi},${ex.correct},'${opt}')">${opt}</button>`
+    ).join('');
+    container.innerHTML += `
+      <div class="exercise-box" id="exercise-${idx}">
+        <h3>${ex.topic}</h3>
+        <div class="exercise-sentence">${sentenceHTML}</div>
+        <div class="options-grid">${optionsHTML}</div>
+        <div class="feedback" id="feedback-${idx}"></div>
+      </div>`;
+  });
+}
+
+function checkGrammar(exIdx, chosen, correct, word) {
+  const opts = document.querySelectorAll(`[id^="opt-${exIdx}-"]`);
+  opts.forEach(o => { o.disabled = true; o.classList.remove('selected'); });
+
+  const chosenBtn = document.getElementById(`opt-${exIdx}-${chosen}`);
+  const correctBtn = document.getElementById(`opt-${exIdx}-${correct}`);
+  const feedback = document.getElementById(`feedback-${exIdx}`);
+  const blank = document.getElementById(`blank-${exIdx}`);
+
+  if (chosen === correct) {
+    chosenBtn.classList.add('correct');
+    blank.textContent = word;
+    blank.style.color = 'var(--correct)';
+    blank.style.borderColor = 'var(--correct)';
+    feedback.className = 'feedback correct show';
+    feedback.innerHTML = '\u2705 Super! Das ist richtig!';
+    grammarStreak++;
+    state.grammarCorrect++;
+    state.grammarAttempted++;
+    if (grammarStreak > state.bestStreak) state.bestStreak = grammarStreak;
+    addScore(3);
+  } else {
+    chosenBtn.classList.add('wrong');
+    correctBtn.classList.add('correct');
+    blank.textContent = correctBtn.textContent;
+    blank.style.color = 'var(--wrong)';
+    blank.style.borderColor = 'var(--wrong)';
+    feedback.className = 'feedback wrong show';
+    feedback.innerHTML = `\u274C Leider falsch. Richtig: <strong>${correctBtn.textContent}</strong>`;
+    grammarStreak = 0;
+    state.grammarAttempted++;
+    saveState();
+  }
+  updateStreak();
+  checkBadges();
+}
+
+function updateStreak() {
+  const banner = document.getElementById('streakBanner');
+  const count = document.getElementById('streakCount');
+  if (grammarStreak >= 3) {
+    banner.classList.add('show');
+    count.textContent = grammarStreak;
+  } else {
+    banner.classList.remove('show');
+  }
+}
+
+// ===================== MATCHING =====================
+
+function startMatchingGame() {
+  if (matchTimerInterval) clearInterval(matchTimerInterval);
+  matchFound = 0;
+  matchSelected = { side: null, index: null };
+  const allWords = Object.values(vocabData).flatMap(t => t.words);
+  const chosen = shuffle([...allWords]).slice(0, 6);
+  matchPairs = chosen;
+
+  const leftOrder = shuffle([...Array(6).keys()]);
+  const rightOrder = shuffle([...Array(6).keys()]);
+
+  const leftDiv = document.getElementById('matchLeft');
+  const rightDiv = document.getElementById('matchRight');
+  leftDiv.innerHTML = '';
+  rightDiv.innerHTML = '';
+
+  leftOrder.forEach(i => {
+    leftDiv.innerHTML += `<div class="match-item" id="ml-${i}" onclick="selectMatch('left',${i})">${chosen[i].en}</div>`;
+  });
+  rightOrder.forEach(i => {
+    rightDiv.innerHTML += `<div class="match-item" id="mr-${i}" onclick="selectMatch('right',${i})">${chosen[i].de}</div>`;
+  });
+
+  document.getElementById('matchScore').textContent = `0 / 6 Paare gefunden`;
+  matchStartTime = Date.now();
+  updateMatchTimer();
+  matchTimerInterval = setInterval(updateMatchTimer, 1000);
+}
+
+function updateMatchTimer() {
+  const elapsed = Math.floor((Date.now() - matchStartTime) / 1000);
+  const mins = Math.floor(elapsed / 60);
+  const secs = String(elapsed % 60).padStart(2, '0');
+  document.getElementById('matchTimer').textContent = `\u23F1 ${mins}:${secs}`;
+}
+
+function selectMatch(side, index) {
+  const el = document.getElementById(side === 'left' ? `ml-${index}` : `mr-${index}`);
+  if (el.classList.contains('matched')) return;
+
+  if (matchSelected.side === side) {
+    document.querySelectorAll('.match-item.selected').forEach(e => e.classList.remove('selected'));
+    matchSelected = { side, index };
+    el.classList.add('selected');
+    return;
+  }
+
+  if (matchSelected.side === null) {
+    matchSelected = { side, index };
+    el.classList.add('selected');
+    return;
+  }
+
+  const leftIdx = side === 'left' ? index : matchSelected.index;
+  const rightIdx = side === 'right' ? index : matchSelected.index;
+  const leftEl = document.getElementById(`ml-${leftIdx}`);
+  const rightEl = document.getElementById(`mr-${rightIdx}`);
+
+  if (leftIdx === rightIdx) {
+    leftEl.classList.add('matched');
+    rightEl.classList.add('matched');
+    leftEl.classList.remove('selected');
+    rightEl.classList.remove('selected');
+    matchFound++;
+    addScore(5);
+    document.getElementById('matchScore').textContent = `${matchFound} / 6 Paare gefunden`;
+
+    if (matchFound === 6) {
+      clearInterval(matchTimerInterval);
+      state.matchGames++;
+      saveState();
+      showConfetti();
+      checkBadges();
+    }
+  } else {
+    leftEl.classList.add('wrong-match');
+    rightEl.classList.add('wrong-match');
+    el.classList.add('selected');
+    setTimeout(() => {
+      leftEl.classList.remove('wrong-match', 'selected');
+      rightEl.classList.remove('wrong-match', 'selected');
+      document.querySelectorAll('.match-item.selected').forEach(e => e.classList.remove('selected'));
+    }, 600);
+  }
+  matchSelected = { side: null, index: null };
+}
+
+// ===================== QUIZ =====================
+
+function startQuiz() {
+  quizCurrent = 0;
+  quizScore = 0;
+  quizQuestionSet = shuffle([...quizQuestions]).slice(0, 10);
+  renderQuizQuestion();
+}
+
+function renderQuizQuestion() {
+  const container = document.getElementById('quizContent');
+  if (quizCurrent >= quizQuestionSet.length) {
+    const pct = Math.round(quizScore / quizQuestionSet.length * 100);
+    const emoji = pct >= 80 ? '\u{1F929}' : pct >= 50 ? '\u{1F60A}' : '\u{1F4AA}';
+    const msg = pct >= 80 ? 'Fantastisch!' : pct >= 50 ? 'Gut gemacht!' : 'Weiter \u00fcben!';
+    container.innerHTML = `
+      <div class="quiz-result card">
+        <span class="big-emoji">${emoji}</span>
+        <h2>${msg}</h2>
+        <p>${quizScore} von ${quizQuestionSet.length} richtig (${pct}%)</p>
+        <button class="btn btn-primary" onclick="startQuiz()">\u{1F504} Nochmal spielen</button>
+      </div>`;
+    state.quizzesCompleted++;
+    saveState();
+    if (pct >= 80) showConfetti();
+    checkBadges();
+    return;
+  }
+
+  const q = quizQuestionSet[quizCurrent];
+  const progressPct = (quizCurrent / quizQuestionSet.length * 100);
+  container.innerHTML = `
+    <div class="card">
+      <div class="progress-bar"><div class="progress-fill" style="width:${progressPct}%"></div></div>
+      <div class="quiz-question-text">
+        <span class="quiz-question-number">${quizCurrent + 1}</span>
+        ${q.q}
+      </div>
+      <div class="options-grid">
+        ${q.options.map((opt, i) =>
+          `<button class="option-btn" id="qopt-${i}" onclick="answerQuiz(${i},${q.correct})">${opt}</button>`
+        ).join('')}
+      </div>
+      <div class="feedback" id="quiz-feedback"></div>
+    </div>`;
+}
+
+function answerQuiz(chosen, correct) {
+  const opts = document.querySelectorAll('[id^="qopt-"]');
+  opts.forEach(o => o.disabled = true);
+  const feedback = document.getElementById('quiz-feedback');
+
+  document.getElementById(`qopt-${correct}`).classList.add('correct');
+  if (chosen === correct) {
+    quizScore++;
+    addScore(5);
+    feedback.className = 'feedback correct show';
+    feedback.innerHTML = '\u2705 Richtig! Weiter so!';
+  } else {
+    document.getElementById(`qopt-${chosen}`).classList.add('wrong');
+    feedback.className = 'feedback wrong show';
+    feedback.innerHTML = `\u274C Falsch. Richtig: <strong>${document.getElementById(`qopt-${correct}`).textContent}</strong>`;
+  }
+
+  setTimeout(() => { quizCurrent++; renderQuizQuestion(); }, 1500);
+}
+
+// ===================== PROGRESS =====================
+
+function renderProgress() {
+  const sg = document.getElementById('statsGrid');
+  const accuracy = state.grammarAttempted > 0 ? Math.round(state.grammarCorrect / state.grammarAttempted * 100) : 0;
+  sg.innerHTML = `
+    <div class="stat-card"><div class="stat-icon">\u{2B50}</div><div class="stat-value">${state.totalScore}</div><div class="stat-label">Gesamtpunkte</div></div>
+    <div class="stat-card"><div class="stat-icon">\u{1F4DA}</div><div class="stat-value">${state.vocabLearned}</div><div class="stat-label">Vokabeln gelernt</div></div>
+    <div class="stat-card"><div class="stat-icon">\u{270F}\u{FE0F}</div><div class="stat-value">${accuracy}%</div><div class="stat-label">Grammatik-Quote</div></div>
+    <div class="stat-card"><div class="stat-icon">\u{1F3AF}</div><div class="stat-value">${state.matchGames}</div><div class="stat-label">Zuordnungsspiele</div></div>
+    <div class="stat-card"><div class="stat-icon">\u{1F3C6}</div><div class="stat-value">${state.quizzesCompleted}</div><div class="stat-label">Quizze abgeschlossen</div></div>
+    <div class="stat-card"><div class="stat-icon">\u{1F525}</div><div class="stat-value">${state.bestStreak}</div><div class="stat-label">Beste Serie</div></div>`;
+
+  const bg = document.getElementById('badgeGrid');
+  bg.innerHTML = badges.map(b => {
+    const earned = state.earnedBadges.includes(b.id);
+    return `<div class="badge ${earned ? 'earned' : ''}"><span class="badge-icon">${b.icon}</span><div class="badge-name">${b.name}</div></div>`;
+  }).join('');
+}
+
+function checkBadges() {
+  let newBadge = false;
+  badges.forEach(b => {
+    if (!state.earnedBadges.includes(b.id) && b.condition(state)) {
+      state.earnedBadges.push(b.id);
+      newBadge = true;
+    }
+  });
+  if (newBadge) { saveState(); showConfetti(); }
+}
+
+// ===================== EFFECTS =====================
+
+function showConfetti() {
+  const container = document.getElementById('confettiContainer');
+  const colors = ['#6C63FF', '#FF6584', '#43E97B', '#FFD93D', '#8B5CF6', '#FF9F43', '#00B894'];
+  for (let i = 0; i < 40; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random() * 100 + '%';
+    piece.style.top = '-10px';
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.width = (6 + Math.random() * 8) + 'px';
+    piece.style.height = (6 + Math.random() * 8) + 'px';
+    piece.style.animationDuration = (1 + Math.random() * 1.5) + 's';
+    piece.style.animationDelay = (Math.random() * 0.5) + 's';
+    container.appendChild(piece);
+  }
+  setTimeout(() => { container.innerHTML = ''; }, 2500);
+}
+
+// ===================== UTILS =====================
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// ===================== INIT =====================
+
+saveState();
+initVocab();
+
+</script>
+</body>
+</html>
